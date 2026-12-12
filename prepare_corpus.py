@@ -20,6 +20,6 @@ out = []
 for line in gzip.open(gz, 'rt', encoding='utf-8'):
     x = json.loads(line); m = x['meta'] if isinstance(x['meta'], dict) else ast.literal_eval(x['meta'])
     if (m.get('姓', '') + ' ' + m.get('名', '')).strip() in WANT and m.get('文字遣い種別', '').startswith('新字新仮名'): out.append(x['text'])
-txt = '\n'.join(out); p = os.path.join(d, 'corpus_douwa.txt'); open(p, 'w', encoding='utf-8').write(txt)
+txt = '\n'.join(out); p = os.path.join(d, 'corpus_douwa.txt'); open(p, 'w', encoding='utf-8', newline='\n').write(txt)
 h2 = hashlib.sha256(open(p, 'rb').read()).hexdigest()
 print(len(out), '作品', len(txt.replace('　', '')), '文字', 'SHA-256 一致' if h2 == SHA_TXT else f'SHA-256 不一致: {h2}')
