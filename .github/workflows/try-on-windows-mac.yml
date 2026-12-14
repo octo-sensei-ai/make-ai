@@ -1,0 +1,58 @@
+# 説明欄・README の手順を、本物の Windows・Mac・Linux のパソコンで、ZIP のダウンロードから最後まで動かして確かめる
+name: Windows・Mac・Linux でためす
+on:
+  workflow_dispatch:
+  push:
+    paths: ['**']
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.13', '3.x']
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8   # 記録に日本語を書き出すため（ふつうの黒い画面では不要）
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: ZIP をダウンロード（緑のボタン「Download ZIP」と同じファイル）
+        shell: cmd
+        run: curl -L -o make-ai-main.zip https://github.com/octo-sensei-ai/make-ai/archive/refs/heads/main.zip
+      - name: 説明欄の7行（Windows）
+        shell: cmd
+        run: |
+          chcp 65001
+          py --version
+          tar -xf make-ai-main.zip
+          cd make-ai-main
+          py -m venv .venv
+          call .venv\Scripts\activate
+          py -c "import sys; print('使っている Python:', sys.prefix)"
+          pip install -r requirements.txt
+          py prepare_corpus.py 作業
+          py make_ai.py 作業\corpus_douwa.txt 400
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.13', '3.x']
+    runs-on: macos-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: ZIP をダウンロード（緑のボタン「Download ZIP」と同じファイル）
+        run: curl -L -o make-ai-main.zip https://github.com/octo-sensei-ai/make-ai/archive/refs/heads/main.zip
+      - name: 説明欄の7行（Mac）
+        shell: bash
+        run: |
+          python3 --version
+          unzip make-ai-main.zip
+          cd make-ai-main
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install -r requirements.txt
+          python3 prepare_corpus.py 作業
+          python3 make_ai.py 作業/corpus_douwa.txt 400
