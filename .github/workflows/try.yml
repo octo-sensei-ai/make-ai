@@ -1,0 +1,62 @@
+# 説明欄・README の手順を、GitHub の試験用 Windows・Mac で、ZIP のダウンロードから最後まで動かして確かめる
+name: try
+on:
+  push:
+    branches: [try]
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: ZIP
+        shell: cmd
+        run: curl -sL -o make-ai-try.zip https://github.com/octo-sensei-ai/make-ai/archive/refs/heads/try.zip
+      - name: 7 lines (cmd)
+        shell: cmd
+        run: |
+          py --version
+          tar -xf make-ai-try.zip
+          cd make-ai-try
+          py -m venv .venv
+          call .venv\Scripts\activate
+          pip install -r requirements.txt
+          py prepare_corpus.py data
+          py make_ai.py data\corpus_douwa.txt 400
+      - name: PowerShell activate
+        shell: powershell
+        run: |
+          Get-ExecutionPolicy -List
+          cd make-ai-try
+          try { .venv\Scripts\activate; "activate OK" } catch { "activate ERROR: $_" }
+  mac-pythonorg:
+    runs-on: macos-latest
+    steps:
+      - name: install python.org pkg (no Install Certificates)
+        run: |
+          V=$(curl -s https://www.python.org/ftp/python/ | grep -o 'href="3\.13\.[0-9]*/"' | grep -o '3\.13\.[0-9]*' | sort -V | while read v; do curl -sfI https://www.python.org/ftp/python/$v/python-$v-macos11.pkg >/dev/null && echo $v; done | tail -1)
+          echo "version $V"
+          curl -sL -o py.pkg https://www.python.org/ftp/python/$V/python-$V-macos11.pkg
+          sudo installer -pkg py.pkg -target /
+          ls -l /usr/local/bin/python3*
+      - name: old code SSL check
+        run: |
+          export PATH=/usr/local/bin:$PATH
+          which python3; python3 --version
+          curl -sL -o old.zip https://github.com/octo-sensei-ai/make-ai/archive/refs/heads/main.zip
+          unzip -q old.zip
+          cd make-ai-main && python3 prepare_corpus.py old 2>&1 | tail -5 || true
+      - name: 7 lines (zsh)
+        shell: zsh {0}
+        run: |
+          export PATH=/usr/local/bin:$PATH
+          python3 --version
+          curl -sL -o make-ai-try.zip https://github.com/octo-sensei-ai/make-ai/archive/refs/heads/try.zip
+          unzip make-ai-try.zip
+          cd make-ai-try
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python3 -c "import sys; print(sys.prefix)"
+          pip install -r requirements.txt
+          python3 prepare_corpus.py data
+          python3 make_ai.py data/corpus_douwa.txt 400
