@@ -16,20 +16,22 @@ cd make-ai-main
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 prepare_corpus.py 作業
-python3 make_ai.py 作業/corpus_douwa.txt 400
+python3 prepare_corpus.py data
+python3 make_ai.py data/corpus_douwa.txt 400
 ```
 
 - 最後の数字は、練習の回数です。400回なら数分、6000回（全部）だと CPU 4つで約1時間かかりました
 - 100回ごとに「外れ点」と、AIが書いた文が出ます
 
-## Windows・Mac の人へ（動かしてためしてはいません）
+## Windows・Mac の人へ
 
-上の手順は Linux で本当に動かしたものです。Windows・Mac では、まだ動かしてためしていません。ちがうところだけ書きます。
+GitHub の試験用の Windows・Mac で、この手順を ZIP のダウンロードから最後まで動かし、動画と同じ外れ点（5.076・3.788・3.39・3.198）になることを確かめました（2026年12月）。ちがうところだけ書きます。
+
+**動かないパソコン：** Intel の Mac、ARM の Windows（使っている計算の道具 JAX が、この種類のパソコン向けに配られていないため）
 
 ### Windows
 1. ZIP をダウンロードしたフォルダ（ふつうは「ダウンロード」）をエクスプローラーで開く
-2. 上のアドレス欄に `cmd` と打って Enter を押すと、そのフォルダで黒い画面（コマンドプロンプト）が開く
+2. 上のアドレス欄に `cmd` と打って Enter を押すと、そのフォルダで黒い画面（コマンドプロンプト）が開く（PowerShell ではなく、コマンドプロンプトで打ってください）
 3. 次の7行を順に打つ
 
 ```
@@ -38,11 +40,11 @@ cd make-ai-main
 py -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-py prepare_corpus.py 作業
-py make_ai.py 作業\corpus_douwa.txt 400
+py prepare_corpus.py data
+py make_ai.py data\corpus_douwa.txt 400
 ```
 
-- Python は python.org から入れたものを想定しています（`py` は、そのとき一緒に入る呼び出し役です）
+- Python は、Microsoft Store か python.org の「Python install manager」で入れてください（`py` は、そのとき一緒に入る呼び出し役です）
 
 ### Mac
 - 「アプリケーション」→「ユーティリティ」の「ターミナル」で、上の7行をそのまま打つ
@@ -51,8 +53,15 @@ py make_ai.py 作業\corpus_douwa.txt 400
 
 ## 確かめた環境
 
-Linux・Python 3.13・CPU 4つ（GPU なし）・メモリ 15GB。同じ版の道具を入れると、同じ結果になりました。
+- Linux・Python 3.13・CPU 4つ（GPU なし）・メモリ 15GB
+- GitHub の試験用 Windows（Python 3.15）・Mac（M チップ・python.org の Python 3.13）
+
+同じ版の道具を入れると、外れ点は同じになりました。
 CPU の種類やパソコンがちがうと、小数の最後のけたがずれて、書く文が少し変わることがあります。
+
+## ダウンロードが途中で切れたら
+
+6行目をもう一度打ってください。こわれたファイルは自動で消して、取り直します。
 
 ## 童話のデータ
 
